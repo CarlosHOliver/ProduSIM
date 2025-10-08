@@ -258,7 +258,82 @@
                                             <small class="text-muted">Base 20% × 1.75 = 35%</small>
                                         </div>
                                     </div>
-                                    <small class="text-muted">Os demais parâmetros usam valores padrão e podem ser ajustados no código conforme necessário.</small>
+                                    
+                                    <!-- Configurações de Estoque Inicial -->
+                                    <div class="mt-4">
+                                        <h6 class="text-primary"><i class="bi bi-boxes me-2"></i>Configurações de Estoque Inicial por Empresa</h6>
+                                        
+                                        <!-- Empresa Pequena -->
+                                        <div class="card mb-3">
+                                            <div class="card-header bg-light">
+                                                <small class="fw-bold">Empresa Pequena</small>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="row g-2">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Malhas</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-peq-malhas" value="100" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Fios</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-peq-fios" value="100" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Corantes</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-peq-corantes" value="10" min="0">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Empresa Média -->
+                                        <div class="card mb-3">
+                                            <div class="card-header bg-light">
+                                                <small class="fw-bold">Empresa Média</small>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="row g-2">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Malhas</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-med-malhas" value="1000" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Fios</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-med-fios" value="1000" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Corantes</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-med-corantes" value="100" min="0">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Empresa Grande -->
+                                        <div class="card mb-3">
+                                            <div class="card-header bg-light">
+                                                <small class="fw-bold">Empresa Grande</small>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="row g-2">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Malhas</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-grd-malhas" value="10000" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Fios</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-grd-fios" value="10000" min="0">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small">Corantes</label>
+                                                        <input type="number" class="form-control form-control-sm" id="est-grd-corantes" value="1000" min="0">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <small class="text-muted">Configure os estoques iniciais específicos para cada tamanho de empresa ou mantenha os valores padrão.</small>
                                 </div>
                             </div>
                             <div class="d-grid">
@@ -588,8 +663,8 @@
             const numCores = gameData.config.tipoDemanda === 'alta' ? 1 : 
                             gameData.config.tipoDemanda === 'media' ? 3 : 10;
             
-            // Dados iniciais baseados no tamanho da empresa
-            const estoqueInicial = {
+            // Usar estoques iniciais do cenário configurado (modo avançado) ou padrão
+            const estoqueInicial = gameData.config.cenario.estoqueInicial || {
                 pequena: { malhas: 100, fios: 100, corantes: 10 },
                 media: { malhas: 1000, fios: 1000, corantes: 100 },
                 grande: { malhas: 10000, fios: 10000, corantes: 1000 }
@@ -601,7 +676,7 @@
                 grande: { teares: 23, jets: 3, ramas: 2, turnosTeares: 3, turnosJets: 3, turnosRamas: 2 }
             };
             
-            // Corrige nome da variável (estoqueInicial) para evitar ReferenceError
+            // Usar estoque baseado na configuração do cenário
             const estoque = estoqueInicial[gameData.config.tamanhoEmpresa];
             const recursos = recursosIniciais[gameData.config.tamanhoEmpresa];
             
@@ -924,6 +999,37 @@
                 };
             }
             
+            // Configurar estoques iniciais
+            let estoqueInicial = {};
+            
+            if (modoAvancado) {
+                // Modo avançado: ler configurações customizadas
+                estoqueInicial = {
+                    pequena: {
+                        malhas: parseFloat(document.getElementById('est-peq-malhas')?.value || 100),
+                        fios: parseFloat(document.getElementById('est-peq-fios')?.value || 100),
+                        corantes: parseFloat(document.getElementById('est-peq-corantes')?.value || 10)
+                    },
+                    media: {
+                        malhas: parseFloat(document.getElementById('est-med-malhas')?.value || 1000),
+                        fios: parseFloat(document.getElementById('est-med-fios')?.value || 1000),
+                        corantes: parseFloat(document.getElementById('est-med-corantes')?.value || 100)
+                    },
+                    grande: {
+                        malhas: parseFloat(document.getElementById('est-grd-malhas')?.value || 10000),
+                        fios: parseFloat(document.getElementById('est-grd-fios')?.value || 10000),
+                        corantes: parseFloat(document.getElementById('est-grd-corantes')?.value || 1000)
+                    }
+                };
+            } else {
+                // Modo padrão: usar valores fixos do sistema
+                estoqueInicial = {
+                    pequena: { malhas: 100, fios: 100, corantes: 10 },
+                    media: { malhas: 1000, fios: 1000, corantes: 100 },
+                    grande: { malhas: 10000, fios: 10000, corantes: 1000 }
+                };
+            }
+            
             // Gerar demanda base com padrões específicos por produto
             const base = generateDemandBase(tipoDemandaSel, patterns);
             
@@ -936,7 +1042,8 @@
                 custosFixos: fixos,
                 precos,
                 custoTerceirizacao: DEFAULT_COSTS.custoTerceirizacao,
-                demandaBase: base
+                demandaBase: base,
+                estoqueInicial: estoqueInicial // Nova: configurações de estoque inicial
             };
         }
         
