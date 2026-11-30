@@ -45,3 +45,5 @@ Thumbs.db
 # Arquivos de backup
 *.backup
 *.bak
+
+/legacy/
